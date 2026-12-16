@@ -67,3 +67,16 @@ class SettingsUpdate(BaseModel):
     telegram_chat_id: str | None = None
     ascii_home: str | None = None
     ascii_loading: str | None = None
+    tunnel_cron_enabled: bool | None = None
+    tunnel_cron_time: str | None = None
+    tunnel_notify_delay_seconds: int | None = Field(default=None, ge=5, le=120)
+
+    @field_validator("tunnel_cron_time")
+    @classmethod
+    def validate_cron_time(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        if not re.match(r"^([01]\d|2[0-3]):[0-5]\d$", v):
+            raise ValueError("Cron time must be in HH:MM 24-hour format (e.g. 04:00)")
+        return v

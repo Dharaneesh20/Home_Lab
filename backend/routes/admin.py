@@ -214,6 +214,9 @@ async def get_settings(_: dict = Depends(require_admin_ready)):
         "telegram_chat_id": doc.get("telegram_chat_id", ""),
         "ascii_home": doc.get("ascii_home", ""),
         "ascii_loading": doc.get("ascii_loading", ""),
+        "tunnel_cron_enabled": bool(doc.get("tunnel_cron_enabled", False)),
+        "tunnel_cron_time": doc.get("tunnel_cron_time", "04:00"),
+        "tunnel_notify_delay_seconds": int(doc.get("tunnel_notify_delay_seconds", 15)),
     }
 
 
@@ -230,6 +233,12 @@ async def update_settings(body: SettingsUpdate, admin_doc: dict = Depends(requir
         updates["ascii_home"] = body.ascii_home
     if body.ascii_loading is not None:
         updates["ascii_loading"] = body.ascii_loading
+    if body.tunnel_cron_enabled is not None:
+        updates["tunnel_cron_enabled"] = body.tunnel_cron_enabled
+    if body.tunnel_cron_time is not None:
+        updates["tunnel_cron_time"] = body.tunnel_cron_time
+    if body.tunnel_notify_delay_seconds is not None:
+        updates["tunnel_notify_delay_seconds"] = body.tunnel_notify_delay_seconds
 
     if updates:
         await db.settings.update_one({"_id": "global"}, {"$set": updates}, upsert=True)
@@ -239,11 +248,13 @@ async def update_settings(body: SettingsUpdate, admin_doc: dict = Depends(requir
 
 @router.post("/telegram/test")
 async def test_telegram(_: dict = Depends(require_admin_ready)):
-    ok = await telegram_notifier.send_message("Dharaneesh20's Self Hosting: Test notification succeeded!")
+    ok, detail = await telegram_notifier.send_message_with_detail(
+        "Dharaneesh20's Self Hosting: Test notification succeeded!"
+    )
     if not ok:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Failed to send Telegram message. Check bot token, chat ID, and internet connection.",
+            detail=detail,
         )
     return {"ok": True}
 
@@ -266,6 +277,51 @@ async def restart_tunnel(_: dict = Depends(require_admin_ready)):
 async def stop_tunnel(_: dict = Depends(require_admin_ready)):
     await tunnel_manager.stop()
     return tunnel_manager.get_status()
+
+
+@router.get("/tunnel/logs")
+async def fetch_tunnel_logs(
+    lines: int = Query(default=100, ge=1, le=500),
+    _: dict = Depends(require_admin_ready),
+):
+    return {"lines": tunnel_manager.get_recent_logs(lines)}
+
+
+@router.websocket("/tunnel/logs/ws")
+async def stream_tunnel_logs_ws(
+    websocket: WebSocket,
+    lines: int = Query(default=100, ge=1, le=500),
+):
+    token = websocket.cookies.get(SESSION_COOKIE_NAME)
+    payload = verify_session_token(token or "")
+    if not payload:
+        await websocket.close(code=1008)
+        return
+
+    db = get_db()
+    admin_doc = await db.admin.find_one({"_id": "admin_user"})
+    if not admin_doc or admin_doc.get("username") != payload.get("u") or admin_doc.get("must_change_password"):
+        await websocket.close(code=1008)
+        return
+
+    await websocket.accept()
+    q = tunnel_manager.subscribe_logs()
+    try:
+        snapshot = tunnel_manager.get_recent_logs(lines)
+        await websocket.send_json({"type": "snapshot", "lines": snapshot})
+        while True:
+            line = await q.get()
+            await websocket.send_json({"type": "line", "line": line})
+    except WebSocketDisconnect:
+        pass
+    except Exception:
+        pass
+    finally:
+        tunnel_manager.unsubscribe_logs(q)
+        try:
+            await websocket.close()
+        except Exception:
+            pass
 
 
 # --- Logs (On-demand + Live WebSocket) ---

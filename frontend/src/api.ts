@@ -77,6 +77,9 @@ export const api = {
     telegram_chat_id?: string;
     ascii_home?: string;
     ascii_loading?: string;
+    tunnel_cron_enabled?: boolean;
+    tunnel_cron_time?: string;
+    tunnel_notify_delay_seconds?: number;
   }) =>
     request<AdminSettings>("/api/admin/settings", {
       method: "PUT",
@@ -89,6 +92,8 @@ export const api = {
   adminGetTunnel: () => request<TunnelStatus>("/api/admin/tunnel"),
   adminRestartTunnel: () => request<TunnelStatus>("/api/admin/tunnel/restart", { method: "POST" }),
   adminStopTunnel: () => request<TunnelStatus>("/api/admin/tunnel/stop", { method: "POST" }),
+  adminFetchTunnelLogs: (lines: number) =>
+    request<{ lines: string[] }>(`/api/admin/tunnel/logs?lines=${lines}`),
 
   // Logs
   adminFetchLogs: (slug: string, serviceName: string, lines: number) =>

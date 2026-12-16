@@ -71,6 +71,9 @@ export interface AdminSettings {
   telegram_chat_id: string;
   ascii_home: string;
   ascii_loading: string;
+  tunnel_cron_enabled: boolean;
+  tunnel_cron_time: string;
+  tunnel_notify_delay_seconds: number;
 }
 
 export interface TunnelStatus {

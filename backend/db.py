@@ -67,6 +67,9 @@ async def connect_db() -> None:
             "telegram_chat_id": "",
             "ascii_home": DEFAULT_ASCII_HOME,
             "ascii_loading": DEFAULT_ASCII_LOADING,
+            "tunnel_cron_enabled": False,
+            "tunnel_cron_time": "04:00",
+            "tunnel_notify_delay_seconds": 15,
         })
 
 

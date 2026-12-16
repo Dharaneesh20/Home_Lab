@@ -75,6 +75,14 @@ export const AdminView: React.FC<AdminViewProps> = ({
   // Tunnel state
   const [tunnel, setTunnel] = useState<TunnelStatus | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [tunnelLogLinesCount, setTunnelLogLinesCount] = useState(100);
+  const [tunnelLogLines, setTunnelLogLines] = useState<string[]>([]);
+  const [tunnelLogLoading, setTunnelLogLoading] = useState(false);
+  const [tunnelLogError, setTunnelLogError] = useState<string | null>(null);
+  const [tunnelLiveMode, setTunnelLiveMode] = useState(false);
+  const [showTunnelLiveModal, setShowTunnelLiveModal] = useState(false);
+  const tunnelWsRef = useRef<WebSocket | null>(null);
+  const tunnelLogContainerRef = useRef<HTMLPreElement>(null);
 
   // Settings (Telegram + ASCII)
   const [settings, setSettings] = useState<AdminSettings | null>(null);
@@ -82,6 +90,10 @@ export const AdminView: React.FC<AdminViewProps> = ({
   const [tgChatId, setTgChatId] = useState("");
   const [asciiHome, setAsciiHome] = useState("");
   const [asciiLoading, setAsciiLoading] = useState("");
+  const [cronEnabled, setCronEnabled] = useState(false);
+  const [cronTime, setCronTime] = useState("04:00");
+  const [notifyDelaySeconds, setNotifyDelaySeconds] = useState(15);
+  const [cronMsg, setCronMsg] = useState<string | null>(null);
   const [settingsMsg, setSettingsMsg] = useState<string | null>(null);
 
   // Logs state
@@ -104,25 +116,38 @@ export const AdminView: React.FC<AdminViewProps> = ({
     setLiveMode(false);
   }, []);
 
+  const stopTunnelLiveLogs = useCallback(() => {
+    if (tunnelWsRef.current) {
+      tunnelWsRef.current.close();
+      tunnelWsRef.current = null;
+    }
+    setTunnelLiveMode(false);
+  }, []);
+
   // Close live log stream on tab change, page hide, or unmount
   useEffect(() => {
     const onVisibility = () => {
       if (document.hidden) {
         stopLiveLogs();
+        stopTunnelLiveLogs();
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       stopLiveLogs();
+      stopTunnelLiveLogs();
     };
-  }, [stopLiveLogs]);
+  }, [stopLiveLogs, stopTunnelLiveLogs]);
 
   useEffect(() => {
     if (section !== "logs") {
       stopLiveLogs();
     }
-  }, [section, stopLiveLogs]);
+    if (section !== "tunnel") {
+      stopTunnelLiveLogs();
+    }
+  }, [section, stopLiveLogs, stopTunnelLiveLogs]);
 
   const loadAdminData = useCallback(async () => {
     try {
@@ -141,6 +166,9 @@ export const AdminView: React.FC<AdminViewProps> = ({
       setTgChatId(setRes.telegram_chat_id);
       setAsciiHome(setRes.ascii_home);
       setAsciiLoading(setRes.ascii_loading);
+      setCronEnabled(setRes.tunnel_cron_enabled);
+      setCronTime(setRes.tunnel_cron_time || "04:00");
+      setNotifyDelaySeconds(setRes.tunnel_notify_delay_seconds ?? 15);
       setTunnel(tunRes);
       onTunnelChanged(tunRes.status);
     } catch {
@@ -192,6 +220,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
   const handleLogout = async () => {
     stopLiveLogs();
+    stopTunnelLiveLogs();
     await api.adminLogout();
     setAuth(null);
   };
@@ -258,6 +287,9 @@ export const AdminView: React.FC<AdminViewProps> = ({
     telegram_chat_id?: string;
     ascii_home?: string;
     ascii_loading?: string;
+    tunnel_cron_enabled?: boolean;
+    tunnel_cron_time?: string;
+    tunnel_notify_delay_seconds?: number;
   }) => {
     setSettingsMsg(null);
     try {
@@ -281,6 +313,21 @@ export const AdminView: React.FC<AdminViewProps> = ({
     }
   };
 
+  const saveCronSchedule = async () => {
+    setCronMsg(null);
+    try {
+      const updated = await api.adminUpdateSettings({
+        tunnel_cron_enabled: cronEnabled,
+        tunnel_cron_time: cronTime,
+        tunnel_notify_delay_seconds: notifyDelaySeconds,
+      });
+      setSettings(updated);
+      setCronMsg("Schedule saved.");
+    } catch (err) {
+      setCronMsg(err instanceof Error ? err.message : "Failed to save schedule");
+    }
+  };
+
   const refreshTunnel = async () => {
     const t = await api.adminGetTunnel();
     setTunnel(t);
@@ -298,6 +345,56 @@ export const AdminView: React.FC<AdminViewProps> = ({
     setTunnel(t);
     onTunnelChanged(t.status);
   };
+
+  const fetchTunnelLogsOnce = async () => {
+    setTunnelLogLoading(true);
+    setTunnelLogError(null);
+    try {
+      const res = await api.adminFetchTunnelLogs(tunnelLogLinesCount);
+      setTunnelLogLines(res.lines);
+    } catch (err) {
+      setTunnelLogError(err instanceof Error ? err.message : "Failed to fetch tunnel logs");
+    } finally {
+      setTunnelLogLoading(false);
+    }
+  };
+
+  const startTunnelLiveLogs = () => {
+    stopTunnelLiveLogs();
+    setTunnelLogError(null);
+    const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${proto}//${window.location.host}/api/admin/tunnel/logs/ws?lines=${tunnelLogLinesCount}`;
+    const ws = new WebSocket(wsUrl);
+    tunnelWsRef.current = ws;
+    setTunnelLiveMode(true);
+
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "snapshot" && Array.isArray(msg.lines)) {
+          setTunnelLogLines(msg.lines);
+        } else if (msg.type === "line" && typeof msg.line === "string") {
+          setTunnelLogLines((prev) => [...prev.slice(-500), msg.line]);
+        }
+      } catch {
+        // ignore
+      }
+    };
+    ws.onerror = () => {
+      setTunnelLogError("Tunnel live log WebSocket disconnected");
+      setTunnelLiveMode(false);
+    };
+    ws.onclose = () => {
+      setTunnelLiveMode(false);
+      tunnelWsRef.current = null;
+    };
+  };
+
+  useEffect(() => {
+    if (tunnelLogContainerRef.current) {
+      tunnelLogContainerRef.current.scrollTop = tunnelLogContainerRef.current.scrollHeight;
+    }
+  }, [tunnelLogLines]);
 
   const fetchLogsOnce = async () => {
     if (!logSlug || !logService) return;
@@ -805,16 +902,34 @@ export const AdminView: React.FC<AdminViewProps> = ({
               </div>
             </div>
             <div className="p-3 bg-[#1e1e1e] border border-[#3c3c3c] rounded flex items-center justify-between gap-2">
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="text-[11px] text-[#858585]">Current Public URL</div>
-                <div className="text-xs text-[#9cdcfe] truncate">
+                <div className="text-xs text-[#9cdcfe] truncate select-all cursor-text">
                   {tunnel?.url || "Not active"}
                 </div>
               </div>
               {tunnel?.url && (
                 <button
-                  onClick={() => {
-                    navigator.clipboard.writeText(tunnel.url!);
+                  type="button"
+                  onClick={async () => {
+                    const text = tunnel.url!;
+                    try {
+                      if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(text);
+                      } else {
+                        throw new Error("fallback");
+                      }
+                    } catch {
+                      const ta = document.createElement("textarea");
+                      ta.value = text;
+                      ta.style.position = "fixed";
+                      ta.style.opacity = "0";
+                      document.body.appendChild(ta);
+                      ta.focus();
+                      ta.select();
+                      document.execCommand("copy");
+                      document.body.removeChild(ta);
+                    }
                     setCopiedUrl(true);
                     setTimeout(() => setCopiedUrl(false), 1500);
                   }}
@@ -843,6 +958,126 @@ export const AdminView: React.FC<AdminViewProps> = ({
               >
                 <Square className="w-3.5 h-3.5" /> Stop tunnel
               </button>
+            </div>
+
+            {/* Auto-Refresh Cron Job & Telegram Delay */}
+            <div className="pt-4 border-t border-[#3c3c3c] space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-semibold text-white">
+                  Auto-Refresh Schedule (Cron Job)
+                </h3>
+                {cronMsg && <span className="text-xs text-[#4ec9b0]">{cronMsg}</span>}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-[#1e1e1e] border border-[#3c3c3c] rounded p-3">
+                <label className="flex items-center gap-2 text-xs text-[#cccccc] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cronEnabled}
+                    onChange={(e) => setCronEnabled(e.target.checked)}
+                  />
+                  Enable daily tunnel refresh
+                </label>
+
+                <div className="flex items-center gap-2 justify-between sm:justify-end">
+                  <label className="text-xs text-[#858585]">Daily time (HH:MM):</label>
+                  <input
+                    type="text"
+                    value={cronTime}
+                    onChange={(e) => setCronTime(e.target.value)}
+                    placeholder="04:00"
+                    maxLength={5}
+                    className="w-20 px-2.5 py-1 bg-[#252526] border border-[#3c3c3c] focus:border-[#007acc] rounded text-xs text-white text-center font-mono outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-[#1e1e1e] border border-[#3c3c3c] rounded p-3 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[#cccccc]">
+                    Post-restart wake-up delay before Telegram notification
+                  </span>
+                  <span className="px-2 py-0.5 bg-[#094771] text-[#9cdcfe] rounded font-semibold">
+                    {notifyDelaySeconds}s
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={5}
+                  max={120}
+                  step={1}
+                  value={notifyDelaySeconds}
+                  onChange={(e) => setNotifyDelaySeconds(Number(e.target.value))}
+                  className="w-full accent-[#007acc] cursor-pointer"
+                />
+                <div className="flex justify-between text-[10px] text-[#858585]">
+                  <span>5s</span>
+                  <span>60s</span>
+                  <span>120s</span>
+                </div>
+              </div>
+
+              <button
+                onClick={saveCronSchedule}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#007acc] hover:bg-[#1f8ad2] text-white text-xs font-semibold rounded"
+              >
+                <Save className="w-3.5 h-3.5" /> Save Schedule
+              </button>
+            </div>
+
+            {/* Cloudflared Logs */}
+            <div className="pt-4 border-t border-[#3c3c3c] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-xs font-semibold text-white">Cloudflared Tunnel Logs</h3>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={tunnelLogLinesCount}
+                    onChange={(e) => setTunnelLogLinesCount(Math.max(1, Number(e.target.value)))}
+                    className="w-20 px-2 py-1 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                    title="Lines to fetch"
+                  />
+                  <button
+                    onClick={fetchTunnelLogsOnce}
+                    disabled={tunnelLogLoading}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#007acc] hover:bg-[#1f8ad2] disabled:opacity-50 text-white text-xs font-semibold rounded"
+                  >
+                    <Terminal className="w-3.5 h-3.5" />
+                    {tunnelLogLoading ? "Fetching..." : "Fetch logs"}
+                  </button>
+                  <label className="flex items-center gap-2 text-xs text-[#cccccc] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={tunnelLiveMode}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setShowTunnelLiveModal(true);
+                        } else {
+                          stopTunnelLiveLogs();
+                        }
+                      }}
+                    />
+                    Live log mode
+                  </label>
+                </div>
+              </div>
+
+              {tunnelLogError && (
+                <div className="text-xs text-[#f48771] bg-[#5a1d1d]/30 p-2 rounded">
+                  {tunnelLogError}
+                </div>
+              )}
+
+              <pre
+                ref={tunnelLogContainerRef}
+                className="h-64 overflow-auto p-3 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-[11px] text-[#cccccc] font-mono whitespace-pre-wrap"
+              >
+                {tunnelLogLines.length > 0
+                  ? tunnelLogLines.join("\n")
+                  : "No tunnel logs fetched yet. Click 'Fetch logs' or enable Live log mode."}
+              </pre>
             </div>
           </div>
         )}
@@ -1073,6 +1308,15 @@ export const AdminView: React.FC<AdminViewProps> = ({
         onContinue={() => {
           setShowLiveModal(false);
           startLiveLogs();
+        }}
+      />
+
+      <LiveLogModal
+        open={showTunnelLiveModal}
+        onCancel={() => setShowTunnelLiveModal(false)}
+        onContinue={() => {
+          setShowTunnelLiveModal(false);
+          startTunnelLiveLogs();
         }}
       />
     </div>

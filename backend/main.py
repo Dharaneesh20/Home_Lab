@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
-        await tunnel_manager.stop()
+        await tunnel_manager.shutdown()
         await telegram_notifier.stop()
         await close_proxy_client()
         await close_db()

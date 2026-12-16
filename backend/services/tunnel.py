@@ -1,5 +1,7 @@
 import asyncio
+from collections import deque
 import contextlib
+from datetime import datetime
 import re
 import time
 from typing import Literal
@@ -27,7 +29,33 @@ class TunnelManager:
         self._lock = asyncio.Lock()
         self._supervisor_task: asyncio.Task | None = None
         self._health_task: asyncio.Task | None = None
+        self._cron_task: asyncio.Task | None = None
+        self._last_cron_date: str | None = None
         self._pending_reason: str = "startup"
+        self._log_buffer: deque[str] = deque(maxlen=500)
+        self._log_subscribers: set[asyncio.Queue[str]] = set()
+
+    def get_recent_logs(self, n: int = 100) -> list[str]:
+        if n <= 0:
+            return []
+        return list(self._log_buffer)[-n:]
+
+    def subscribe_logs(self) -> asyncio.Queue[str]:
+        q: asyncio.Queue[str] = asyncio.Queue(maxsize=200)
+        self._log_subscribers.add(q)
+        return q
+
+    def unsubscribe_logs(self, q: asyncio.Queue[str]) -> None:
+        self._log_subscribers.discard(q)
+
+    def _emit_log(self, line: str) -> None:
+        self._log_buffer.append(line)
+        for q in list(self._log_subscribers):
+            if q.full():
+                with contextlib.suppress(asyncio.QueueEmpty):
+                    q.get_nowait()
+            with contextlib.suppress(asyncio.QueueFull):
+                q.put_nowait(line)
 
     def get_status(self) -> dict:
         uptime = int(time.monotonic() - self._started_at) if self._started_at and self._status == "running" else 0
@@ -51,11 +79,24 @@ class TunnelManager:
         if not await self._is_admin_ready():
             self._status = "blocked"
             return
+        self._ensure_cron_loop()
         await self.start(reason="startup")
 
     async def on_credentials_changed(self) -> None:
+        self._ensure_cron_loop()
         if self._status in ("stopped", "blocked"):
             await self.start(reason="startup")
+
+    def _ensure_cron_loop(self) -> None:
+        if self._cron_task is None or self._cron_task.done():
+            self._cron_task = asyncio.create_task(self._cron_loop())
+
+    async def shutdown(self) -> None:
+        if self._cron_task and not self._cron_task.done():
+            self._cron_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await self._cron_task
+        await self.stop()
 
     async def start(self, reason: str = "startup") -> None:
         if not await self._is_admin_ready():
@@ -142,8 +183,11 @@ class TunnelManager:
             if not line_bytes:
                 break
             line = line_bytes.decode("utf-8", errors="replace")
+            clean_line = line.rstrip("\r\n")
+            if clean_line:
+                self._emit_log(clean_line)
             if " ERR " in line:
-                self._last_error = line.strip()[:300]
+                self._last_error = clean_line[:300]
             if not url_found:
                 m = TUNNEL_URL_RE.search(line)
                 if m:
@@ -159,11 +203,21 @@ class TunnelManager:
         if self._process is proc:
             self._process = None
 
+    async def _get_notify_delay(self) -> int:
+        try:
+            db = get_db()
+            doc = await db.settings.find_one({"_id": "global"}) or {}
+            delay = int(doc.get("tunnel_notify_delay_seconds", 15))
+            return max(5, min(120, delay))
+        except Exception:
+            return 15
+
     async def _wait_and_notify(self, public_url: str, reason: str) -> None:
         health_url = f"{public_url}/api/health"
         reachable = False
-        # Allow a few seconds for trycloudflare.com DNS propagation before first probe
-        await asyncio.sleep(5)
+        # Wait configured wake-up/propagation delay (5-120s) before probing & sending Telegram URL
+        delay = await self._get_notify_delay()
+        await asyncio.sleep(delay)
         async with httpx.AsyncClient(timeout=5.0) as client:
             for _ in range(15):
                 if not self._should_run or self._url != public_url:
@@ -178,6 +232,28 @@ class TunnelManager:
                 await asyncio.sleep(2)
         if reachable or (self._should_run and self._url == public_url):
             await telegram_notifier.send_tunnel_notification(public_url, reason)
+
+    async def _cron_loop(self) -> None:
+        while True:
+            await asyncio.sleep(20)
+            try:
+                if not await self._is_admin_ready():
+                    continue
+                db = get_db()
+                doc = await db.settings.find_one({"_id": "global"}) or {}
+                if not doc.get("tunnel_cron_enabled", False):
+                    continue
+                target_time = (doc.get("tunnel_cron_time") or "04:00").strip()
+                now = datetime.now()
+                today = now.strftime("%Y-%m-%d")
+                current_hhmm = now.strftime("%H:%M")
+                if current_hhmm == target_time and self._last_cron_date != today:
+                    self._last_cron_date = today
+                    await self.restart(reason="scheduled cron")
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                pass
 
     async def _supervisor_loop(self) -> None:
         while self._should_run:

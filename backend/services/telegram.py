@@ -21,17 +21,27 @@ class TelegramNotifier:
         return token, chat_id
 
     async def send_message(self, text: str) -> bool:
+        ok, _ = await self.send_message_with_detail(text)
+        return ok
+
+    async def send_message_with_detail(self, text: str) -> tuple[bool, str]:
         token, chat_id = await self._get_config()
         if not token or not chat_id:
-            return False
+            return False, "Bot token or Chat ID is missing."
 
         url = f"https://api.telegram.org/bot{token}/sendMessage"
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 resp = await client.post(url, json={"chat_id": chat_id, "text": text})
-                return resp.status_code == 200
-        except Exception:
-            return False
+                if resp.status_code == 200:
+                    return True, "OK"
+                try:
+                    desc = resp.json().get("description") or resp.text
+                except Exception:
+                    desc = resp.text
+                return False, f"Telegram API error ({resp.status_code}): {desc}"
+        except Exception as exc:
+            return False, str(exc)
 
     async def send_or_queue(self, text: str) -> None:
         async with self._lock:
