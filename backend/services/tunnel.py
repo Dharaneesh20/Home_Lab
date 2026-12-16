@@ -118,6 +118,8 @@ class TunnelManager:
             proc = await asyncio.create_subprocess_exec(
                 settings.CLOUDFLARED_PATH,
                 "tunnel",
+                "--protocol",
+                "http2",
                 "--url",
                 f"http://127.0.0.1:{settings.PORTAL_PORT}",
                 stdout=asyncio.subprocess.PIPE,
@@ -140,6 +142,8 @@ class TunnelManager:
             if not line_bytes:
                 break
             line = line_bytes.decode("utf-8", errors="replace")
+            if " ERR " in line:
+                self._last_error = line.strip()[:300]
             if not url_found:
                 m = TUNNEL_URL_RE.search(line)
                 if m:
@@ -158,6 +162,8 @@ class TunnelManager:
     async def _wait_and_notify(self, public_url: str, reason: str) -> None:
         health_url = f"{public_url}/api/health"
         reachable = False
+        # Allow a few seconds for trycloudflare.com DNS propagation before first probe
+        await asyncio.sleep(5)
         async with httpx.AsyncClient(timeout=5.0) as client:
             for _ in range(15):
                 if not self._should_run or self._url != public_url:
