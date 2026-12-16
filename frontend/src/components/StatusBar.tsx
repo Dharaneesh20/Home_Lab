@@ -1,0 +1,42 @@
+import React from "react";
+import { Radio, Server } from "lucide-react";
+
+interface StatusBarProps {
+  tunnelStatus: string;
+  liveCount: number;
+  totalCount: number;
+}
+
+export const StatusBar: React.FC<StatusBarProps> = ({
+  tunnelStatus,
+  liveCount,
+  totalCount,
+}) => {
+  const statusLabel =
+    tunnelStatus === "running"
+      ? "Tunnel: Online"
+      : tunnelStatus === "starting"
+      ? "Tunnel: Starting"
+      : tunnelStatus === "blocked"
+      ? "Tunnel: Awaiting Admin Setup"
+      : "Tunnel: Offline";
+
+  return (
+    <footer className="h-6 bg-[#007acc] text-white px-3 flex items-center justify-between text-[11px] shrink-0 select-none">
+      <div className="flex items-center gap-4">
+        <span className="flex items-center gap-1.5 font-medium">
+          <Radio className="w-3.5 h-3.5" />
+          {statusLabel}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Server className="w-3.5 h-3.5" />
+          Live Projects: {liveCount}/{totalCount}
+        </span>
+      </div>
+      <div className="hidden sm:flex items-center gap-3 text-white/90">
+        <span>UTF-8</span>
+        <span>JetBrains Mono</span>
+      </div>
+    </footer>
+  );
+};
