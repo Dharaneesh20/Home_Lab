@@ -11,7 +11,7 @@ const LANE_COLORS = [
   "#c586c0",
   "#dcdcaa",
   "#ce9178",
-  "#9cdcfe",
+  "#dcc7fa",
 ];
 
 const ROW_HEIGHT = 36;
@@ -135,11 +135,11 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ commits }) => {
   const graphWidth = LEFT_PAD * 2 + maxLanes * LANE_WIDTH;
 
   if (commits.length === 0) {
-    return <div className="text-xs text-[#858585] italic">No commits available.</div>;
+    return <div className="text-xs text-[#aea1bf] italic">No commits available.</div>;
   }
 
   return (
-    <div className="border border-[#3c3c3c] rounded bg-[#1e1e1e] overflow-x-auto">
+    <div className="border border-[#362c46] rounded bg-[#100e19] overflow-x-auto">
       <div className="min-w-[600px]">
         {rows.map((row) => {
           const cx = LEFT_PAD + row.lane * LANE_WIDTH;
@@ -149,7 +149,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ commits }) => {
           return (
             <div
               key={row.commit.sha}
-              className="flex items-center hover:bg-[#2a2d2e] border-b border-[#3c3c3c]/30 last:border-b-0 text-xs"
+              className="flex items-center hover:bg-[#221b2f] border-b border-[#362c46]/30 last:border-b-0 text-xs"
               style={{ height: ROW_HEIGHT }}
             >
               <svg
@@ -221,7 +221,7 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ commits }) => {
                   cx={cx}
                   cy={cy}
                   r={4.5}
-                  fill="#1e1e1e"
+                  fill="#100e19"
                   stroke={nodeColor}
                   strokeWidth={2.5}
                 />
@@ -233,19 +233,19 @@ export const CommitGraph: React.FC<CommitGraphProps> = ({ commits }) => {
                     row.commit.branches.map((b) => (
                       <span
                         key={b}
-                        className="px-1.5 py-0.5 text-[10px] rounded bg-[#094771] text-[#9cdcfe] border border-[#007acc]/50 shrink-0"
+                        className="px-1.5 py-0.5 text-[10px] rounded bg-[#312348] text-[#dcc7fa] border border-[#7651ae]/50 shrink-0"
                       >
                         {b}
                       </span>
                     ))}
-                  <span className="truncate text-[#cccccc]" title={row.commit.message}>
+                  <span className="truncate text-[#d7cee3]" title={row.commit.message}>
                     {row.commit.message}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 shrink-0 text-[11px] text-[#858585]">
+                <div className="flex items-center gap-3 shrink-0 text-[11px] text-[#aea1bf]">
                   <span className="hidden sm:inline truncate max-w-[120px]">{row.commit.author}</span>
                   <span className="hidden md:inline">{formatDate(row.commit.date)}</span>
-                  <code className="px-1.5 py-0.5 bg-[#252526] border border-[#3c3c3c] rounded text-[#dcdcaa]">
+                  <code className="px-1.5 py-0.5 bg-[#171421] border border-[#362c46] rounded text-[#dcdcaa]">
                     {row.commit.short_sha}
                   </code>
                 </div>

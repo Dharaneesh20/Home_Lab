@@ -2,7 +2,7 @@ import asyncio
 from fastapi import APIRouter, HTTPException, status
 
 from backend.db import get_db
-from backend.services.github import get_github_data
+from backend.services.github import get_github_data, get_profile_stats
 from backend.services.tunnel import tunnel_manager
 
 router = APIRouter(prefix="/api", tags=["public"])
@@ -90,3 +90,8 @@ async def public_project_github(slug: str):
     if not doc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
     return await get_github_data(doc.get("repo_url", ""))
+
+
+@router.get("/public/github-profile")
+async def public_github_profile():
+    return await get_profile_stats()

@@ -22,10 +22,10 @@ export const StatusBar: React.FC<StatusBarProps> = ({
       : "Tunnel: Offline";
 
   return (
-    <footer className="h-6 bg-[#007acc] text-white px-3 flex items-center justify-between text-[11px] shrink-0 select-none">
+    <footer className="h-7 border-t border-[#30263e] bg-[#15111f] text-[#d2c5e4] px-3 flex items-center justify-between text-[11px] shrink-0 select-none">
       <div className="flex items-center gap-4">
         <span className="flex items-center gap-1.5 font-medium">
-          <Radio className="w-3.5 h-3.5" />
+          <Radio className="w-3.5 h-3.5" style={{ color: tunnelStatus === "running" ? "#94e3b7" : undefined }} />
           {statusLabel}
         </span>
         <span className="flex items-center gap-1.5">
@@ -33,7 +33,7 @@ export const StatusBar: React.FC<StatusBarProps> = ({
           Live Projects: {liveCount}/{totalCount}
         </span>
       </div>
-      <div className="hidden sm:flex items-center gap-3 text-white/90">
+      <div className="hidden sm:flex items-center gap-3 text-[#b7a9c9]">
         <span>UTF-8</span>
         <span>JetBrains Mono</span>
       </div>

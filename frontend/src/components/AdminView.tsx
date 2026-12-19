@@ -454,7 +454,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
   if (checkingAuth) {
     return (
-      <div className="h-full flex items-center justify-center text-xs text-[#858585] gap-2">
+      <div className="h-full flex items-center justify-center text-xs text-[#aea1bf] gap-2">
         <Loader2 className="w-4 h-4 animate-spin" /> Checking admin session...
       </div>
     );
@@ -466,36 +466,36 @@ export const AdminView: React.FC<AdminViewProps> = ({
       <div className="h-full flex items-center justify-center p-4">
         <form
           onSubmit={handleLogin}
-          className="w-full max-w-sm bg-[#252526] border border-[#3c3c3c] border-t-2 border-t-[#007acc] rounded p-6 space-y-4"
+          className="w-full max-w-sm bg-[#171421] border border-[#362c46] border-t-2 border-t-[#7651ae] rounded p-6 space-y-4"
         >
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <KeyRound className="w-4 h-4 text-[#007acc]" />
+            <KeyRound className="w-4 h-4 text-[#7651ae]" />
             Admin Sign In
           </div>
           {authError && <div className="text-xs text-[#f48771] bg-[#5a1d1d]/40 p-2 rounded">{authError}</div>}
           <div>
-            <label className="block text-xs text-[#858585] mb-1">Username</label>
+            <label className="block text-xs text-[#aea1bf] mb-1">Username</label>
             <input
               type="text"
               value={loginUser}
               onChange={(e) => setLoginUser(e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] focus:border-[#007acc] rounded text-xs text-white outline-none"
+              className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] focus:border-[#7651ae] rounded text-xs text-white outline-none"
               required
             />
           </div>
           <div>
-            <label className="block text-xs text-[#858585] mb-1">Password</label>
+            <label className="block text-xs text-[#aea1bf] mb-1">Password</label>
             <input
               type="password"
               value={loginPass}
               onChange={(e) => setLoginPass(e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] focus:border-[#007acc] rounded text-xs text-white outline-none"
+              className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] focus:border-[#7651ae] rounded text-xs text-white outline-none"
               required
             />
           </div>
           <button
             type="submit"
-            className="w-full py-2 bg-[#007acc] hover:bg-[#1f8ad2] text-white text-xs font-semibold rounded"
+            className="w-full py-2 bg-[#7651ae] hover:bg-[#8963c4] text-white text-xs font-semibold rounded"
           >
             Sign In
           </button>
@@ -510,52 +510,52 @@ export const AdminView: React.FC<AdminViewProps> = ({
       <div className="h-full flex items-center justify-center p-4">
         <form
           onSubmit={handleChangeCredentials}
-          className="w-full max-w-md bg-[#252526] border border-[#3c3c3c] border-t-2 border-t-[#dcdcaa] rounded p-6 space-y-4"
+          className="w-full max-w-md bg-[#171421] border border-[#362c46] border-t-2 border-t-[#dcdcaa] rounded p-6 space-y-4"
         >
           <div className="text-sm font-semibold text-[#dcdcaa]">
             Default Credentials Must Be Changed
           </div>
-          <p className="text-xs text-[#cccccc]/80">
+          <p className="text-xs text-[#d7cee3]/80">
             For security, you must change the default username and password before the Cloudflare tunnel or admin tools can start.
           </p>
           {changeError && (
             <div className="text-xs text-[#f48771] bg-[#5a1d1d]/40 p-2 rounded">{changeError}</div>
           )}
           <div>
-            <label className="block text-xs text-[#858585] mb-1">Current Password</label>
+            <label className="block text-xs text-[#aea1bf] mb-1">Current Password</label>
             <input
               type="password"
               value={curPass}
               onChange={(e) => setCurPass(e.target.value)}
-              className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+              className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
               required
             />
           </div>
           <div>
-            <label className="block text-xs text-[#858585] mb-1">New Username (min 3 chars)</label>
+            <label className="block text-xs text-[#aea1bf] mb-1">New Username (min 3 chars)</label>
             <input
               type="text"
               value={newUser}
               onChange={(e) => setNewUser(e.target.value)}
               minLength={3}
-              className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+              className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
               required
             />
           </div>
           <div>
-            <label className="block text-xs text-[#858585] mb-1">New Password (min 6 chars)</label>
+            <label className="block text-xs text-[#aea1bf] mb-1">New Password (min 6 chars)</label>
             <input
               type="password"
               value={newPass}
               onChange={(e) => setNewPass(e.target.value)}
               minLength={6}
-              className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+              className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
               required
             />
           </div>
           <button
             type="submit"
-            className="w-full py-2 bg-[#007acc] hover:bg-[#1f8ad2] text-white text-xs font-semibold rounded"
+            className="w-full py-2 bg-[#7651ae] hover:bg-[#8963c4] text-white text-xs font-semibold rounded"
           >
             Update Credentials &amp; Unlock Portal
           </button>
@@ -569,7 +569,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
   return (
     <div className="h-full flex flex-col overflow-hidden">
       {/* Admin sub-nav */}
-      <div className="bg-[#252526] border-b border-[#3c3c3c] px-4 py-2 flex items-center justify-between gap-4 flex-wrap shrink-0">
+      <div className="bg-[#171421] border-b border-[#362c46] px-4 py-2 flex items-center justify-between gap-4 flex-wrap shrink-0">
         <div className="flex items-center gap-1 flex-wrap">
           {(["projects", "tunnel", "telegram", "ascii", "logs"] as AdminSection[]).map((s) => (
             <button
@@ -577,8 +577,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
               onClick={() => setSection(s)}
               className={`px-3 py-1 text-xs rounded capitalize transition-colors ${
                 section === s
-                  ? "bg-[#007acc] text-white font-semibold"
-                  : "text-[#cccccc] hover:bg-[#3c3c3c]"
+                  ? "bg-[#7651ae] text-white font-semibold"
+                  : "text-[#d7cee3] hover:bg-[#362c46]"
               }`}
             >
               {s === "ascii" ? "ASCII Art" : s}
@@ -587,7 +587,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
         </div>
         <button
           onClick={handleLogout}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-[#cccccc] hover:text-white hover:bg-[#3c3c3c] rounded"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-[#d7cee3] hover:text-white hover:bg-[#362c46] rounded"
         >
           <LogOut className="w-3.5 h-3.5" />
           Sign Out ({auth.username})
@@ -595,16 +595,16 @@ export const AdminView: React.FC<AdminViewProps> = ({
       </div>
 
       {/* Section body */}
-      <div className="flex-1 overflow-y-auto p-5 max-w-6xl w-full mx-auto">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-5 pb-24 lg:pb-5 max-w-6xl w-full mx-auto">
         {section === "projects" && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Project list */}
-            <div className="bg-[#252526] border border-[#3c3c3c] rounded p-4 space-y-3 h-fit">
+            <div className="bg-[#171421] border border-[#362c46] rounded p-4 space-y-3 h-fit">
               <div className="flex items-center justify-between">
-                <h2 className="text-xs uppercase tracking-wider text-[#858585]">Projects</h2>
+                <h2 className="text-xs uppercase tracking-wider text-[#aea1bf]">Projects</h2>
                 <button
                   onClick={startNewProject}
-                  className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-[#007acc] hover:bg-[#1f8ad2] text-white rounded"
+                  className="inline-flex items-center gap-1 px-2 py-1 text-xs bg-[#7651ae] hover:bg-[#8963c4] text-white rounded"
                 >
                   <Plus className="w-3.5 h-3.5" /> New
                 </button>
@@ -614,20 +614,20 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   <div
                     key={p.slug}
                     className={`flex items-center justify-between px-2.5 py-2 rounded text-xs cursor-pointer ${
-                      editingSlug === p.slug ? "bg-[#094771] text-white" : "hover:bg-[#2a2d2e]"
+                      editingSlug === p.slug ? "bg-[#312348] text-white" : "hover:bg-[#221b2f]"
                     }`}
                     onClick={() => startEditProject(p)}
                   >
                     <div className="min-w-0">
                       <div className="font-medium truncate">{p.name}</div>
-                      <div className="text-[10px] text-[#858585]">/p/{p.slug}/</div>
+                      <div className="text-[10px] text-[#aea1bf]">/p/{p.slug}/</div>
                     </div>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         setDeleteConfirmSlug(p.slug);
                       }}
-                      className="p-1 text-[#858585] hover:text-[#f48771]"
+                      className="p-1 text-[#aea1bf] hover:text-[#f48771]"
                       title="Delete project"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -635,7 +635,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   </div>
                 ))}
                 {projects.length === 0 && (
-                  <div className="text-xs text-[#858585] italic py-2">No projects yet.</div>
+                  <div className="text-xs text-[#aea1bf] italic py-2">No projects yet.</div>
                 )}
               </div>
             </div>
@@ -643,7 +643,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
             {/* Project editor form */}
             <form
               onSubmit={saveProject}
-              className="lg:col-span-2 bg-[#252526] border border-[#3c3c3c] rounded p-5 space-y-4"
+              className="lg:col-span-2 bg-[#171421] border border-[#362c46] rounded p-5 space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-white">
@@ -654,22 +654,22 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#858585] mb-1">Name</label>
+                  <label className="block text-xs text-[#aea1bf] mb-1">Name</label>
                   <input
                     type="text"
                     value={formProject.name}
                     onChange={(e) => setFormProject({ ...formProject, name: e.target.value })}
-                    className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                    className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#858585] mb-1">Slug</label>
+                  <label className="block text-xs text-[#aea1bf] mb-1">Slug</label>
                   <input
                     type="text"
                     value={formProject.slug}
                     onChange={(e) => setFormProject({ ...formProject, slug: e.target.value })}
-                    className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                    className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                     placeholder="kratos"
                     required
                   />
@@ -677,20 +677,20 @@ export const AdminView: React.FC<AdminViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-[#858585] mb-1">Short Description</label>
+                <label className="block text-xs text-[#aea1bf] mb-1">Short Description</label>
                 <input
                   type="text"
                   value={formProject.short_description}
                   onChange={(e) =>
                     setFormProject({ ...formProject, short_description: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                  className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#858585] mb-1">
+                  <label className="block text-xs text-[#aea1bf] mb-1">
                     Tech Stack (comma-separated)
                   </label>
                   <input
@@ -698,47 +698,47 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     value={techInput}
                     onChange={(e) => setTechInput(e.target.value)}
                     placeholder="React, FastAPI, MongoDB"
-                    className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                    className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#858585] mb-1">GitHub Repo URL</label>
+                  <label className="block text-xs text-[#aea1bf] mb-1">GitHub Repo URL</label>
                   <input
                     type="url"
                     value={formProject.repo_url}
                     onChange={(e) => setFormProject({ ...formProject, repo_url: e.target.value })}
                     placeholder="https://github.com/Dharaneesh20/repo"
-                    className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                    className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs text-[#858585] mb-1">Problem Statement</label>
+                <label className="block text-xs text-[#aea1bf] mb-1">Problem Statement</label>
                 <textarea
                   rows={2}
                   value={formProject.problem_statement}
                   onChange={(e) =>
                     setFormProject({ ...formProject, problem_statement: e.target.value })
                   }
-                  className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                  className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-[#858585] mb-1">About (Markdown)</label>
+                <label className="block text-xs text-[#aea1bf] mb-1">About (Markdown)</label>
                 <textarea
                   rows={4}
                   value={formProject.about}
                   onChange={(e) => setFormProject({ ...formProject, about: e.target.value })}
-                  className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none font-mono"
+                  className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none font-mono"
                 />
               </div>
 
               {/* Services */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs text-[#858585]">Services</label>
+                  <label className="text-xs text-[#aea1bf]">Services</label>
                   <button
                     type="button"
                     onClick={() =>
@@ -747,7 +747,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                         services: [...formProject.services, { ...EMPTY_SERVICE }],
                       })
                     }
-                    className="text-xs text-[#4fc1ff] hover:underline"
+                    className="text-xs text-[#d2b6ff] hover:underline"
                   >
                     + Add Service
                   </button>
@@ -756,7 +756,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 {formProject.services.map((svc, idx) => (
                   <div
                     key={idx}
-                    className="p-3 bg-[#1e1e1e] border border-[#3c3c3c] rounded space-y-2"
+                    className="p-3 bg-[#100e19] border border-[#362c46] rounded space-y-2"
                   >
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                       <input
@@ -768,7 +768,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                           next[idx] = { ...svc, name: e.target.value };
                           setFormProject({ ...formProject, services: next });
                         }}
-                        className="px-2 py-1 bg-[#252526] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                        className="px-2 py-1 bg-[#171421] border border-[#362c46] rounded text-xs text-white outline-none"
                         required
                       />
                       <input
@@ -780,7 +780,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                           next[idx] = { ...svc, port: Number(e.target.value) };
                           setFormProject({ ...formProject, services: next });
                         }}
-                        className="px-2 py-1 bg-[#252526] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                        className="px-2 py-1 bg-[#171421] border border-[#362c46] rounded text-xs text-white outline-none"
                         required
                       />
                       <input
@@ -792,11 +792,11 @@ export const AdminView: React.FC<AdminViewProps> = ({
                           next[idx] = { ...svc, route_prefix: e.target.value };
                           setFormProject({ ...formProject, services: next });
                         }}
-                        className="px-2 py-1 bg-[#252526] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                        className="px-2 py-1 bg-[#171421] border border-[#362c46] rounded text-xs text-white outline-none"
                         required
                       />
                       <div className="flex items-center justify-between gap-2">
-                        <label className="flex items-center gap-1.5 text-[11px] text-[#cccccc]">
+                        <label className="flex items-center gap-1.5 text-[11px] text-[#d7cee3]">
                           <input
                             type="checkbox"
                             checked={svc.strip_prefix}
@@ -837,7 +837,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                           };
                           setFormProject({ ...formProject, services: next });
                         }}
-                        className="px-2 py-1 bg-[#252526] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                        className="px-2 py-1 bg-[#171421] border border-[#362c46] rounded text-xs text-white outline-none"
                       >
                         <option value="file">Log File Path</option>
                         <option value="docker">Docker Container</option>
@@ -861,7 +861,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                           };
                           setFormProject({ ...formProject, services: next });
                         }}
-                        className="sm:col-span-2 px-2 py-1 bg-[#252526] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                        className="sm:col-span-2 px-2 py-1 bg-[#171421] border border-[#362c46] rounded text-xs text-white outline-none"
                       />
                     </div>
                   </div>
@@ -870,7 +870,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#007acc] hover:bg-[#1f8ad2] text-white text-xs font-semibold rounded"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#7651ae] hover:bg-[#8963c4] text-white text-xs font-semibold rounded"
               >
                 <Save className="w-3.5 h-3.5" /> Save Project
               </button>
@@ -879,32 +879,32 @@ export const AdminView: React.FC<AdminViewProps> = ({
         )}
 
         {section === "tunnel" && (
-          <div className="bg-[#252526] border border-[#3c3c3c] rounded p-5 max-w-2xl space-y-4">
+          <div className="bg-[#171421] border border-[#362c46] rounded p-5 max-w-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-white">Cloudflare Quick Tunnel</h2>
               <button
                 onClick={refreshTunnel}
-                className="inline-flex items-center gap-1 text-xs text-[#9cdcfe] hover:text-white"
+                className="inline-flex items-center gap-1 text-xs text-[#dcc7fa] hover:text-white"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Refresh
               </button>
             </div>
             <div className="grid grid-cols-2 gap-4 text-xs">
-              <div className="p-3 bg-[#1e1e1e] border border-[#3c3c3c] rounded">
-                <div className="text-[#858585] mb-1">Status</div>
+              <div className="p-3 bg-[#100e19] border border-[#362c46] rounded">
+                <div className="text-[#aea1bf] mb-1">Status</div>
                 <div className="font-semibold text-[#4ec9b0] uppercase">
                   {tunnel?.status || "unknown"}
                 </div>
               </div>
-              <div className="p-3 bg-[#1e1e1e] border border-[#3c3c3c] rounded">
-                <div className="text-[#858585] mb-1">Uptime</div>
+              <div className="p-3 bg-[#100e19] border border-[#362c46] rounded">
+                <div className="text-[#aea1bf] mb-1">Uptime</div>
                 <div className="font-semibold text-white">{tunnel?.uptime_seconds ?? 0}s</div>
               </div>
             </div>
-            <div className="p-3 bg-[#1e1e1e] border border-[#3c3c3c] rounded flex items-center justify-between gap-2">
+            <div className="p-3 bg-[#100e19] border border-[#362c46] rounded flex items-center justify-between gap-2">
               <div className="min-w-0 flex-1">
-                <div className="text-[11px] text-[#858585]">Current Public URL</div>
-                <div className="text-xs text-[#9cdcfe] truncate select-all cursor-text">
+                <div className="text-[11px] text-[#aea1bf]">Current Public URL</div>
+                <div className="text-xs text-[#dcc7fa] truncate select-all cursor-text">
                   {tunnel?.url || "Not active"}
                 </div>
               </div>
@@ -933,7 +933,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     setCopiedUrl(true);
                     setTimeout(() => setCopiedUrl(false), 1500);
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#3c3c3c] hover:bg-[#4e4e4e] text-xs rounded shrink-0"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#362c46] hover:bg-[#544662] text-xs rounded shrink-0"
                 >
                   {copiedUrl ? <Check className="w-3.5 h-3.5 text-[#4ec9b0]" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedUrl ? "Copied" : "Copy"}
@@ -948,20 +948,20 @@ export const AdminView: React.FC<AdminViewProps> = ({
             <div className="flex items-center gap-3">
               <button
                 onClick={restartTunnel}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#007acc] hover:bg-[#1f8ad2] text-white text-xs font-semibold rounded"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#7651ae] hover:bg-[#8963c4] text-white text-xs font-semibold rounded"
               >
                 <Play className="w-3.5 h-3.5" /> Re-run tunnel / get new URL
               </button>
               <button
                 onClick={stopTunnel}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#3c3c3c] hover:bg-[#5a1d1d] text-white text-xs rounded"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#362c46] hover:bg-[#5a1d1d] text-white text-xs rounded"
               >
                 <Square className="w-3.5 h-3.5" /> Stop tunnel
               </button>
             </div>
 
             {/* Auto-Refresh Cron Job & Telegram Delay */}
-            <div className="pt-4 border-t border-[#3c3c3c] space-y-4">
+            <div className="pt-4 border-t border-[#362c46] space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-semibold text-white">
                   Auto-Refresh Schedule (Cron Job)
@@ -969,8 +969,8 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 {cronMsg && <span className="text-xs text-[#4ec9b0]">{cronMsg}</span>}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-[#1e1e1e] border border-[#3c3c3c] rounded p-3">
-                <label className="flex items-center gap-2 text-xs text-[#cccccc] cursor-pointer">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center bg-[#100e19] border border-[#362c46] rounded p-3">
+                <label className="flex items-center gap-2 text-xs text-[#d7cee3] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={cronEnabled}
@@ -980,24 +980,24 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 </label>
 
                 <div className="flex items-center gap-2 justify-between sm:justify-end">
-                  <label className="text-xs text-[#858585]">Daily time (HH:MM):</label>
+                  <label className="text-xs text-[#aea1bf]">Daily time (HH:MM):</label>
                   <input
                     type="text"
                     value={cronTime}
                     onChange={(e) => setCronTime(e.target.value)}
                     placeholder="04:00"
                     maxLength={5}
-                    className="w-20 px-2.5 py-1 bg-[#252526] border border-[#3c3c3c] focus:border-[#007acc] rounded text-xs text-white text-center font-mono outline-none"
+                    className="w-20 px-2.5 py-1 bg-[#171421] border border-[#362c46] focus:border-[#7651ae] rounded text-xs text-white text-center font-mono outline-none"
                   />
                 </div>
               </div>
 
-              <div className="bg-[#1e1e1e] border border-[#3c3c3c] rounded p-3 space-y-2">
+              <div className="bg-[#100e19] border border-[#362c46] rounded p-3 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#cccccc]">
+                  <span className="text-[#d7cee3]">
                     Post-restart wake-up delay before Telegram notification
                   </span>
-                  <span className="px-2 py-0.5 bg-[#094771] text-[#9cdcfe] rounded font-semibold">
+                  <span className="px-2 py-0.5 bg-[#312348] text-[#dcc7fa] rounded font-semibold">
                     {notifyDelaySeconds}s
                   </span>
                 </div>
@@ -1008,9 +1008,9 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   step={1}
                   value={notifyDelaySeconds}
                   onChange={(e) => setNotifyDelaySeconds(Number(e.target.value))}
-                  className="w-full accent-[#007acc] cursor-pointer"
+                  className="w-full accent-[#7651ae] cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-[#858585]">
+                <div className="flex justify-between text-[10px] text-[#aea1bf]">
                   <span>5s</span>
                   <span>60s</span>
                   <span>120s</span>
@@ -1019,14 +1019,14 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
               <button
                 onClick={saveCronSchedule}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#007acc] hover:bg-[#1f8ad2] text-white text-xs font-semibold rounded"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#7651ae] hover:bg-[#8963c4] text-white text-xs font-semibold rounded"
               >
                 <Save className="w-3.5 h-3.5" /> Save Schedule
               </button>
             </div>
 
             {/* Cloudflared Logs */}
-            <div className="pt-4 border-t border-[#3c3c3c] space-y-3">
+            <div className="pt-4 border-t border-[#362c46] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="text-xs font-semibold text-white">Cloudflared Tunnel Logs</h3>
                 <div className="flex items-center gap-3">
@@ -1036,18 +1036,18 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     max={500}
                     value={tunnelLogLinesCount}
                     onChange={(e) => setTunnelLogLinesCount(Math.max(1, Number(e.target.value)))}
-                    className="w-20 px-2 py-1 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                    className="w-20 px-2 py-1 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                     title="Lines to fetch"
                   />
                   <button
                     onClick={fetchTunnelLogsOnce}
                     disabled={tunnelLogLoading}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#007acc] hover:bg-[#1f8ad2] disabled:opacity-50 text-white text-xs font-semibold rounded"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#7651ae] hover:bg-[#8963c4] disabled:opacity-50 text-white text-xs font-semibold rounded"
                   >
                     <Terminal className="w-3.5 h-3.5" />
                     {tunnelLogLoading ? "Fetching..." : "Fetch logs"}
                   </button>
-                  <label className="flex items-center gap-2 text-xs text-[#cccccc] cursor-pointer">
+                  <label className="flex items-center gap-2 text-xs text-[#d7cee3] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={tunnelLiveMode}
@@ -1072,7 +1072,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
               <pre
                 ref={tunnelLogContainerRef}
-                className="h-64 overflow-auto p-3 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-[11px] text-[#cccccc] font-mono whitespace-pre-wrap"
+                className="h-64 overflow-auto p-3 bg-[#100e19] border border-[#362c46] rounded text-[11px] text-[#d7cee3] font-mono whitespace-pre-wrap"
               >
                 {tunnelLogLines.length > 0
                   ? tunnelLogLines.join("\n")
@@ -1083,11 +1083,11 @@ export const AdminView: React.FC<AdminViewProps> = ({
         )}
 
         {section === "telegram" && (
-          <div className="bg-[#252526] border border-[#3c3c3c] rounded p-5 max-w-xl space-y-4">
+          <div className="bg-[#171421] border border-[#362c46] rounded p-5 max-w-xl space-y-4">
             <h2 className="text-sm font-semibold text-white">Telegram Notifications</h2>
             {settingsMsg && <div className="text-xs text-[#4ec9b0]">{settingsMsg}</div>}
             <div>
-              <label className="block text-xs text-[#858585] mb-1">
+              <label className="block text-xs text-[#aea1bf] mb-1">
                 BotFather Token {settings?.has_telegram_token ? `(Stored: ${settings.telegram_token_masked})` : "(Not set)"}
               </label>
               <input
@@ -1095,17 +1095,17 @@ export const AdminView: React.FC<AdminViewProps> = ({
                 value={tgToken}
                 onChange={(e) => setTgToken(e.target.value)}
                 placeholder="Enter new BotFather token to set/update"
-                className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#858585] mb-1">Chat ID</label>
+              <label className="block text-xs text-[#aea1bf] mb-1">Chat ID</label>
               <input
                 type="text"
                 value={tgChatId}
                 onChange={(e) => setTgChatId(e.target.value)}
                 placeholder="e.g. 123456789"
-                className="w-full px-3 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                className="w-full px-3 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
               />
             </div>
             <div className="flex items-center gap-3">
@@ -1116,13 +1116,13 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     telegram_chat_id: tgChatId,
                   })
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#007acc] hover:bg-[#1f8ad2] text-white text-xs font-semibold rounded"
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#7651ae] hover:bg-[#8963c4] text-white text-xs font-semibold rounded"
               >
                 <Save className="w-3.5 h-3.5" /> Save Telegram Config
               </button>
               <button
                 onClick={testTelegram}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#3c3c3c] hover:bg-[#4e4e4e] text-white text-xs rounded"
+                className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#362c46] hover:bg-[#544662] text-white text-xs rounded"
               >
                 <Send className="w-3.5 h-3.5" /> Send test message
               </button>
@@ -1140,7 +1140,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                   onClick={() =>
                     saveSettings({ ascii_home: asciiHome, ascii_loading: asciiLoading })
                   }
-                  className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#007acc] hover:bg-[#1f8ad2] text-white text-xs font-semibold rounded"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#7651ae] hover:bg-[#8963c4] text-white text-xs font-semibold rounded"
                 >
                   <Save className="w-3.5 h-3.5" /> Save ASCII Art
                 </button>
@@ -1148,30 +1148,30 @@ export const AdminView: React.FC<AdminViewProps> = ({
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <div className="bg-[#252526] border border-[#3c3c3c] rounded p-4 space-y-2">
-                <label className="block text-xs text-[#858585]">Home Page ASCII Art</label>
+              <div className="bg-[#171421] border border-[#362c46] rounded p-4 space-y-2">
+                <label className="block text-xs text-[#aea1bf]">Home Page ASCII Art</label>
                 <textarea
                   rows={8}
                   value={asciiHome}
                   onChange={(e) => setAsciiHome(e.target.value)}
-                  className="w-full p-2 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white font-mono whitespace-pre outline-none"
+                  className="w-full p-2 bg-[#100e19] border border-[#362c46] rounded text-xs text-white font-mono whitespace-pre outline-none"
                 />
-                <div className="text-[11px] text-[#858585]">Live Preview:</div>
-                <pre className="p-3 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-[10px] leading-tight text-[#4ec9b0] whitespace-pre overflow-x-auto">
+                <div className="text-[11px] text-[#aea1bf]">Live Preview:</div>
+                <pre className="p-3 bg-[#100e19] border border-[#362c46] rounded text-[10px] leading-tight text-[#4ec9b0] whitespace-pre overflow-x-auto">
                   {asciiHome}
                 </pre>
               </div>
 
-              <div className="bg-[#252526] border border-[#3c3c3c] rounded p-4 space-y-2">
-                <label className="block text-xs text-[#858585]">Loading Screen ASCII Art</label>
+              <div className="bg-[#171421] border border-[#362c46] rounded p-4 space-y-2">
+                <label className="block text-xs text-[#aea1bf]">Loading Screen ASCII Art</label>
                 <textarea
                   rows={8}
                   value={asciiLoading}
                   onChange={(e) => setAsciiLoading(e.target.value)}
-                  className="w-full p-2 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white font-mono whitespace-pre outline-none"
+                  className="w-full p-2 bg-[#100e19] border border-[#362c46] rounded text-xs text-white font-mono whitespace-pre outline-none"
                 />
-                <div className="text-[11px] text-[#858585]">Live Preview:</div>
-                <pre className="p-3 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-[10px] leading-tight text-[#4ec9b0] whitespace-pre overflow-x-auto">
+                <div className="text-[11px] text-[#aea1bf]">Live Preview:</div>
+                <pre className="p-3 bg-[#100e19] border border-[#362c46] rounded text-[10px] leading-tight text-[#4ec9b0] whitespace-pre overflow-x-auto">
                   {asciiLoading}
                 </pre>
               </div>
@@ -1181,9 +1181,9 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
         {section === "logs" && (
           <div className="space-y-4">
-            <div className="bg-[#252526] border border-[#3c3c3c] rounded p-4 flex flex-wrap items-end gap-3">
+            <div className="bg-[#171421] border border-[#362c46] rounded p-4 flex flex-wrap items-end gap-3">
               <div>
-                <label className="block text-xs text-[#858585] mb-1">Project</label>
+                <label className="block text-xs text-[#aea1bf] mb-1">Project</label>
                 <select
                   value={logSlug}
                   onChange={(e) => {
@@ -1194,7 +1194,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     setLogService(proj?.services[0]?.name || "");
                     setLogLines([]);
                   }}
-                  className="px-2.5 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                  className="px-2.5 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                 >
                   {projects.map((p) => (
                     <option key={p.slug} value={p.slug}>
@@ -1205,7 +1205,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-[#858585] mb-1">Service</label>
+                <label className="block text-xs text-[#aea1bf] mb-1">Service</label>
                 <select
                   value={logService}
                   onChange={(e) => {
@@ -1213,7 +1213,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
                     setLogService(e.target.value);
                     setLogLines([]);
                   }}
-                  className="px-2.5 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                  className="px-2.5 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                 >
                   {(selectedLogProject?.services || []).map((s) => (
                     <option key={s.name} value={s.name}>
@@ -1224,27 +1224,27 @@ export const AdminView: React.FC<AdminViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs text-[#858585] mb-1">Lines (N)</label>
+                <label className="block text-xs text-[#aea1bf] mb-1">Lines (N)</label>
                 <input
                   type="number"
                   min={1}
                   max={5000}
                   value={logLinesCount}
                   onChange={(e) => setLogLinesCount(Math.max(1, Number(e.target.value)))}
-                  className="w-24 px-2.5 py-1.5 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-white outline-none"
+                  className="w-24 px-2.5 py-1.5 bg-[#100e19] border border-[#362c46] rounded text-xs text-white outline-none"
                 />
               </div>
 
               <button
                 onClick={fetchLogsOnce}
                 disabled={logLoading || !logSlug || !logService}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#007acc] hover:bg-[#1f8ad2] disabled:opacity-50 text-white text-xs font-semibold rounded"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#7651ae] hover:bg-[#8963c4] disabled:opacity-50 text-white text-xs font-semibold rounded"
               >
                 <Terminal className="w-3.5 h-3.5" />
                 {logLoading ? "Fetching..." : "Fetch logs"}
               </button>
 
-              <label className="flex items-center gap-2 text-xs text-[#cccccc] cursor-pointer ml-auto">
+              <label className="flex items-center gap-2 text-xs text-[#d7cee3] cursor-pointer ml-auto">
                 <input
                   type="checkbox"
                   checked={liveMode}
@@ -1266,7 +1266,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
 
             <pre
               ref={logContainerRef}
-              className="h-[420px] overflow-auto p-4 bg-[#1e1e1e] border border-[#3c3c3c] rounded text-xs text-[#cccccc] font-mono whitespace-pre-wrap"
+              className="h-[420px] overflow-auto p-4 bg-[#100e19] border border-[#362c46] rounded text-xs text-[#d7cee3] font-mono whitespace-pre-wrap"
             >
               {logLines.length > 0
                 ? logLines.join("\n")
@@ -1279,15 +1279,15 @@ export const AdminView: React.FC<AdminViewProps> = ({
       {/* Delete confirmation modal */}
       {deleteConfirmSlug && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-          <div className="max-w-sm w-full bg-[#252526] border border-[#3c3c3c] rounded p-5 space-y-4">
+          <div className="max-w-sm w-full bg-[#171421] border border-[#362c46] rounded p-5 space-y-4">
             <div className="text-sm font-semibold text-white">Delete Project?</div>
-            <p className="text-xs text-[#cccccc]">
+            <p className="text-xs text-[#d7cee3]">
               Are you sure you want to delete <code className="text-[#f48771]">{deleteConfirmSlug}</code>?
             </p>
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setDeleteConfirmSlug(null)}
-                className="px-3 py-1.5 text-xs bg-[#3c3c3c] text-[#cccccc] rounded"
+                className="px-3 py-1.5 text-xs bg-[#362c46] text-[#d7cee3] rounded"
               >
                 Cancel
               </button>

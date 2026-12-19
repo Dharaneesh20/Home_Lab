@@ -1,109 +1,141 @@
-import React from "react";
-import { ArrowUpRight, Circle } from "lucide-react";
+import React, { useRef } from "react";
+import { ArrowDown, ArrowUpRight, Cloud, Code2, Globe, Layers3, Search, Server } from "lucide-react";
 import type { Project } from "../types";
+import "./HomeTab.css";
 
 interface HomeTabProps {
-  asciiHome: string;
   projects: Project[];
   searchQuery: string;
+  tunnelStatus: string;
   onOpenProject: (slug: string) => void;
 }
 
-export const HomeTab: React.FC<HomeTabProps> = ({
-  asciiHome,
-  projects,
-  searchQuery,
-  onOpenProject,
-}) => {
-  return (
-    <div className="h-full overflow-y-auto p-5 sm:p-8 max-w-6xl mx-auto">
-      {asciiHome && (
-        <div className="mb-6 overflow-x-auto bg-[#252526] border border-[#3c3c3c] rounded p-4">
-          <pre className="text-[10px] sm:text-xs leading-tight text-[#4ec9b0] whitespace-pre font-mono">
-            {asciiHome}
-          </pre>
-        </div>
-      )}
+function ProjectCard({ project, onOpen }: { project: Project; onOpen: (slug: string) => void }) {
+  const livePath = `/p/${project.slug}/`;
 
-      <div className="mb-8">
-        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-          This is Dharaneesh20&apos;s Self Hosting
-        </h1>
-        <p className="mt-1.5 text-sm text-[#9cdcfe]">
-          Below are the projects that are live and ready to test
-        </p>
+  return (
+    <article
+      className="catalog-card"
+      onPointerMove={(event) => {
+        if (event.pointerType !== "mouse") return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty("--spot-x", `${event.clientX - bounds.left}px`);
+        event.currentTarget.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
+      }}
+    >
+      <div className="catalog-browser">
+        <div className="catalog-browser-bar">
+          <div className="catalog-browser-dots" aria-hidden="true"><i /><i /><i /></div>
+          <span className="truncate">{livePath}</span>
+          <Globe size={12} aria-hidden="true" />
+        </div>
+        <div className="catalog-preview">
+          {project.is_live ? (
+            <iframe
+              src={livePath}
+              title={`${project.name} preview`}
+              loading="lazy"
+              tabIndex={-1}
+              sandbox="allow-scripts allow-same-origin"
+            />
+          ) : (
+            <div className="catalog-preview-offline"><Code2 size={26} /> Preview offline</div>
+          )}
+        </div>
       </div>
 
-      {projects.length === 0 ? (
-        <div className="border border-[#3c3c3c] bg-[#252526] rounded p-8 text-center text-sm text-[#858585]">
-          {searchQuery
-            ? `No projects match "${searchQuery}".`
-            : "No projects have been added yet. Visit /admin to add projects."}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {projects.map((project) => (
-            <div
-              key={project.slug}
-              onClick={() => onOpenProject(project.slug)}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onOpenProject(project.slug);
-                }
+      <div className="catalog-card-body">
+        <div className="catalog-card-heading">
+          <h3>
+            <a
+              className="catalog-card-link"
+              href={`/projects/${project.slug}`}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+                event.preventDefault();
+                onOpen(project.slug);
               }}
-              className="group bg-[#252526] border border-[#3c3c3c] hover:border-[#007acc] rounded p-4 cursor-pointer transition-all flex flex-col justify-between"
             >
-              <div>
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <h2 className="text-base font-semibold text-white group-hover:text-[#4fc1ff] transition-colors truncate">
-                    {project.name}
-                  </h2>
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium shrink-0 ${
-                      project.is_live
-                        ? "bg-[#4ec9b0]/15 text-[#4ec9b0] border border-[#4ec9b0]/30"
-                        : "bg-[#3c3c3c]/50 text-[#858585] border border-[#3c3c3c]"
-                    }`}
-                  >
-                    <Circle
-                      className={`w-2 h-2 fill-current ${
-                        project.is_live ? "text-[#4ec9b0]" : "text-[#858585]"
-                      }`}
-                    />
-                    {project.is_live ? "Live" : "Offline"}
-                  </span>
-                </div>
-
-                <p className="text-xs text-[#cccccc]/90 leading-relaxed mb-4 line-clamp-3">
-                  {project.short_description || "No description provided."}
-                </p>
-              </div>
-
-              <div>
-                <div className="flex flex-wrap gap-1.5 mb-3">
-                  {project.tech_stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-2 py-0.5 text-[11px] bg-[#1e1e1e] border border-[#3c3c3c] text-[#9cdcfe] rounded"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-[#858585] pt-2 border-t border-[#3c3c3c]/60">
-                  <span>/p/{project.slug}/</span>
-                  <span className="inline-flex items-center gap-1 text-[#007acc] group-hover:text-[#4fc1ff]">
-                    Inspect <ArrowUpRight className="w-3 h-3" />
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
+              {project.name}
+            </a>
+          </h3>
+          <span className={`lab-badge ${project.is_live ? "lab-badge-live" : ""}`}>
+            <i aria-hidden="true" /> {project.is_live ? "Live" : "Offline"}
+          </span>
         </div>
-      )}
+        {project.short_description && <p>{project.short_description}</p>}
+        {project.tech_stack.length > 0 && (
+          <ul className="catalog-tags" aria-label="Tech stack">
+            {project.tech_stack.map((tech) => <li key={tech}>{tech}</li>)}
+          </ul>
+        )}
+        <div className="catalog-card-footer" aria-hidden="true">
+          <span>Inspect project</span><ArrowUpRight size={16} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function HomeTab({ projects, searchQuery, tunnelStatus, onOpenProject }: HomeTabProps) {
+  const catalog = useRef<HTMLElement>(null);
+  const tunnelOnline = tunnelStatus === "running";
+  const tunnelLabel = tunnelOnline
+    ? "Tunnel online"
+    : tunnelStatus === "starting"
+      ? "Tunnel starting"
+      : tunnelStatus === "blocked"
+        ? "Tunnel awaiting setup"
+        : "Tunnel offline";
+
+  return (
+    <div className="lab-home">
+      <div className="lab-home-container">
+        <section className="lab-hero" aria-labelledby="lab-heading">
+          <div className="lab-hero-image" aria-hidden="true" />
+          <div className="lab-hero-content">
+            <div className="lab-hero-label"><Code2 size={15} aria-hidden="true" /> R S Dharaneesh</div>
+            <h1 id="lab-heading">Self-hosted<br />developer lab<span>.</span></h1>
+            <p>Full-stack apps, APIs, and experiments hosted on my own machine. Try them live and explore how they’re built.</p>
+            <button
+              type="button"
+              className="lab-primary"
+              onClick={() => {
+                catalog.current?.focus({ preventScroll: true });
+                const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                catalog.current?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+              }}
+            >
+              Explore projects <ArrowDown size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <div className="lab-hero-footer">
+            <span><Server size={14} aria-hidden="true" /> Self-hosted</span>
+            <span className="lab-hero-tunnel">
+              <Cloud size={15} aria-hidden="true" />
+              {tunnelLabel}
+              <i className={tunnelOnline ? "lab-online" : ""} aria-hidden="true" />
+            </span>
+          </div>
+        </section>
+
+        <section ref={catalog} tabIndex={-1} className="catalog" aria-labelledby="catalog-heading">
+          <header className="catalog-header">
+            <h2 id="catalog-heading"><Layers3 size={22} aria-hidden="true" /> Projects</h2>
+            <span aria-live="polite">{projects.length} {projects.length === 1 ? "project" : "projects"}</span>
+          </header>
+          {projects.length > 0 ? (
+            <div className="catalog-grid">
+              {projects.map((project) => <ProjectCard key={project.slug} project={project} onOpen={onOpenProject} />)}
+            </div>
+          ) : (
+            <div className="catalog-empty">
+              <Search size={24} aria-hidden="true" />
+              <p>{searchQuery.trim() ? `No projects match “${searchQuery.trim()}”.` : "No projects have been added yet."}</p>
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
-};
+}

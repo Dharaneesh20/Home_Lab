@@ -31,6 +31,7 @@ class Settings:
     SECRET_KEY: str = _get_or_create_secret()
     GITHUB_TOKEN: str = os.getenv("GITHUB_TOKEN", "").strip()
     CLOUDFLARED_PATH: str = os.getenv("CLOUDFLARED_PATH", "cloudflared").strip()
+    NEXT_FRONTEND_URL: str = os.getenv("NEXT_FRONTEND_URL", "http://127.0.0.1:3001").strip()
 
     @property
     def fernet_key(self) -> bytes:

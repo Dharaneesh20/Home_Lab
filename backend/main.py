@@ -1,15 +1,19 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
+import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 
+from backend.config import settings
 from backend.db import close_db, connect_db
 from backend.routes import admin, proxy, public
 from backend.routes.proxy import (
     _extract_slug_from_referer,
     close_proxy_client,
+    get_proxy_client,
     proxy_http_request,
 )
+from backend.services.github import github_sync_manager
 from backend.services.telegram import telegram_notifier
 from backend.services.tunnel import tunnel_manager
 
@@ -20,9 +24,11 @@ FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 async def lifespan(app: FastAPI):
     await connect_db()
     await tunnel_manager.startup()
+    github_sync_manager.start()
     try:
         yield
     finally:
+        await github_sync_manager.stop()
         await tunnel_manager.shutdown()
         await telegram_notifier.stop()
         await close_proxy_client()
@@ -36,6 +42,39 @@ app.include_router(admin.router)
 app.include_router(proxy.router)
 
 
+async def _proxy_to_next_frontend(request: Request) -> Response | None:
+    if not settings.NEXT_FRONTEND_URL:
+        return None
+    target = settings.NEXT_FRONTEND_URL.rstrip("/") + request.url.path
+    if request.url.query:
+        target += "?" + request.url.query
+    headers = {
+        k: v
+        for k, v in request.headers.items()
+        if k.lower() not in ("host", "content-length", "connection")
+    }
+    try:
+        client = get_proxy_client()
+        upstream = await client.request(
+            method=request.method,
+            url=target,
+            headers=headers,
+            content=await request.body() if request.method not in ("GET", "HEAD") else None,
+        )
+        excluded = {"content-encoding", "transfer-encoding", "content-length", "connection"}
+        resp_headers = [(k, v) for k, v in upstream.headers.multi_items() if k.lower() not in excluded]
+        resp = Response(
+            content=upstream.content,
+            status_code=upstream.status_code,
+            media_type=upstream.headers.get("content-type"),
+        )
+        for k, v in resp_headers:
+            resp.headers.append(k, v)
+        return resp
+    except (httpx.ConnectError, httpx.ConnectTimeout, OSError):
+        return None
+
+
 def _serve_index():
     index_file = FRONTEND_DIST / "index.html"
     if index_file.exists():
@@ -47,7 +86,13 @@ def _serve_index():
 @app.get("/projects/{slug:path}")
 @app.get("/admin")
 @app.get("/admin/{rest:path}")
-async def serve_spa(slug: str = "", rest: str = ""):
+@app.get("/_next/{rest:path}")
+async def serve_spa(request: Request, slug: str = "", rest: str = ""):
+    proxied = await _proxy_to_next_frontend(request)
+    if proxied is not None:
+        return proxied
+    if request.url.path.startswith("/_next/"):
+        raise HTTPException(status_code=404, detail="Not found")
     return _serve_index()
 
 

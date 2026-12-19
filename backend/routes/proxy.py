@@ -179,10 +179,20 @@ def _build_isolation_script(slug: str) -> str:
   var P = {prefix!r};
   function rewriteUrl(u) {{
     if (typeof u !== "string") return u;
+    if (u.startsWith(window.location.origin + "/")) {{
+      u = u.slice(window.location.origin.length);
+    }}
     if (u.startsWith("/") && !u.startsWith("//") && u !== P && !u.startsWith(P + "/") && !u.startsWith("/api/public/") && !u.startsWith("/api/admin/") && u !== "/admin" && !u.startsWith("/admin/")) {{
       return P + u;
     }}
     return u;
+  }}
+  // Normalize initial /p/<slug>/... path so client-side routers (React Router, Vue Router) match "/" and sub-routes
+  if (window.location.pathname === P || window.location.pathname.startsWith(P + "/")) {{
+    var stripped = window.location.pathname.slice(P.length) || "/";
+    try {{
+      history.replaceState(history.state, "", stripped + window.location.search + window.location.hash);
+    }} catch (e) {{}}
   }}
   var origFetch = window.fetch;
   if (origFetch) {{
@@ -225,13 +235,6 @@ def _build_isolation_script(slug: str) -> str:
     }};
     window.WebSocket.prototype = OrigWS.prototype;
   }}
-  ["pushState", "replaceState"].forEach(function(fn) {{
-    var orig = history[fn];
-    history[fn] = function(state, title, url) {{
-      if (typeof url === "string") url = rewriteUrl(url);
-      return orig.call(this, state, title, url);
-    }};
-  }});
 }})();
 </script>"""
 

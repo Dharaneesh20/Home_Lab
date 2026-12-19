@@ -25,6 +25,7 @@ from backend.models import (
     ProjectUpdate,
     SettingsUpdate,
 )
+from backend.services.github import fetch_and_cache_profile_stats
 from backend.services.logs import follow_docker, follow_file, tail_docker, tail_file
 from backend.services.telegram import telegram_notifier
 from backend.services.tunnel import tunnel_manager
@@ -217,6 +218,9 @@ async def get_settings(_: dict = Depends(require_admin_ready)):
         "tunnel_cron_enabled": bool(doc.get("tunnel_cron_enabled", False)),
         "tunnel_cron_time": doc.get("tunnel_cron_time", "04:00"),
         "tunnel_notify_delay_seconds": int(doc.get("tunnel_notify_delay_seconds", 15)),
+        "github_username": doc.get("github_username", "Dharaneesh20"),
+        "github_sync_enabled": bool(doc.get("github_sync_enabled", True)),
+        "github_sync_interval_minutes": int(doc.get("github_sync_interval_minutes", 60)),
     }
 
 
@@ -239,6 +243,12 @@ async def update_settings(body: SettingsUpdate, admin_doc: dict = Depends(requir
         updates["tunnel_cron_time"] = body.tunnel_cron_time
     if body.tunnel_notify_delay_seconds is not None:
         updates["tunnel_notify_delay_seconds"] = body.tunnel_notify_delay_seconds
+    if body.github_username is not None:
+        updates["github_username"] = body.github_username.strip() or "Dharaneesh20"
+    if body.github_sync_enabled is not None:
+        updates["github_sync_enabled"] = body.github_sync_enabled
+    if body.github_sync_interval_minutes is not None:
+        updates["github_sync_interval_minutes"] = body.github_sync_interval_minutes
 
     if updates:
         await db.settings.update_one({"_id": "global"}, {"$set": updates}, upsert=True)
@@ -257,6 +267,14 @@ async def test_telegram(_: dict = Depends(require_admin_ready)):
             detail=detail,
         )
     return {"ok": True}
+
+
+@router.post("/github-profile/sync")
+async def sync_github_profile_now(_: dict = Depends(require_admin_ready)):
+    db = get_db()
+    doc = await db.settings.find_one({"_id": "global"}) or {}
+    username = (doc.get("github_username") or "Dharaneesh20").strip()
+    return await fetch_and_cache_profile_stats(username)
 
 
 # --- Tunnel Management ---

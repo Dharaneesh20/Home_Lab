@@ -52,6 +52,7 @@ async def test_tunnel_parses_url_and_notifies(db_setup, tmp_path):
     with (
         patch("backend.services.tunnel.settings.CLOUDFLARED_PATH", sys.executable),
         patch("backend.services.tunnel.telegram_notifier.send_tunnel_notification", new=AsyncMock()) as mock_tg,
+        patch.object(tm, "_check_dns_ready", new=AsyncMock(return_value=True)),
         patch.object(tm, "_wait_and_notify", new=AsyncMock()) as mock_wait,
     ):
         # Override _spawn_and_watch args via create_subprocess_exec wrapper

@@ -3,6 +3,7 @@ from collections import deque
 import contextlib
 from datetime import datetime
 import re
+import socket
 import time
 from typing import Literal
 
@@ -27,6 +28,7 @@ class TunnelManager:
         self._backoff_seconds: int = 5
         self._should_run: bool = False
         self._lock = asyncio.Lock()
+        self._op_lock = asyncio.Lock()
         self._supervisor_task: asyncio.Task | None = None
         self._health_task: asyncio.Task | None = None
         self._cron_task: asyncio.Task | None = None
@@ -127,9 +129,10 @@ class TunnelManager:
             self._started_at = None
 
     async def restart(self, reason: str = "manual") -> None:
-        await self.stop()
-        self._backoff_seconds = 5
-        await self.start(reason=reason)
+        async with self._op_lock:
+            await self.stop()
+            self._backoff_seconds = 5
+            await self.start(reason=reason)
 
     async def _kill_process(self) -> None:
         proc = self._process
@@ -149,11 +152,25 @@ class TunnelManager:
             except Exception:
                 pass
 
-    async def _spawn_and_watch(self, reason: str) -> None:
+    async def _check_dns_ready(self) -> bool:
+        try:
+            await asyncio.to_thread(socket.getaddrinfo, "api.trycloudflare.com", 443)
+            return True
+        except Exception:
+            return False
+
+    async def _spawn_and_watch(self, reason: str) -> bool:
         self._status = "starting"
         self._url = None
         self._started_at = None
         self._last_error = None
+        rate_limited = False
+
+        if not await self._check_dns_ready():
+            self._status = "error"
+            self._last_error = "DNS lookup failed for api.trycloudflare.com (network/DNS unavailable)"
+            self._emit_log(f"[portal] {self._last_error}")
+            return False
 
         try:
             proc = await asyncio.create_subprocess_exec(
@@ -170,11 +187,11 @@ class TunnelManager:
         except FileNotFoundError:
             self._status = "error"
             self._last_error = f"cloudflared binary not found at '{settings.CLOUDFLARED_PATH}'"
-            return
+            return False
         except Exception as exc:
             self._status = "error"
             self._last_error = str(exc)
-            return
+            return False
 
         url_found = False
         assert proc.stdout is not None
@@ -186,7 +203,10 @@ class TunnelManager:
             clean_line = line.rstrip("\r\n")
             if clean_line:
                 self._emit_log(clean_line)
-            if " ERR " in line:
+            lower = clean_line.lower()
+            if "429" in lower or "too many requests" in lower or "rate limit" in lower or "failed to request quick tunnel" in lower:
+                rate_limited = True
+            if " ERR " in line or "failed to request quick tunnel" in lower:
                 self._last_error = clean_line[:300]
             if not url_found:
                 m = TUNNEL_URL_RE.search(line)
@@ -202,6 +222,7 @@ class TunnelManager:
         await proc.wait()
         if self._process is proc:
             self._process = None
+        return rate_limited
 
     async def _get_notify_delay(self) -> int:
         try:
@@ -259,15 +280,18 @@ class TunnelManager:
         while self._should_run:
             reason = self._pending_reason
             self._pending_reason = "crash"
-            await self._spawn_and_watch(reason)
+            rate_limited = await self._spawn_and_watch(reason)
             if not self._should_run:
                 break
             self._status = "error"
             self._url = None
             self._started_at = None
             self._restart_count += 1
+            if rate_limited and self._backoff_seconds < 60:
+                self._backoff_seconds = 60
             delay = self._backoff_seconds
             self._backoff_seconds = min(300, self._backoff_seconds * 2)
+            self._emit_log(f"[portal] Tunnel stopped; retrying in {delay}s...")
             await asyncio.sleep(delay)
 
     async def _health_loop(self) -> None:

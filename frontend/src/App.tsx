@@ -4,6 +4,7 @@ import { ActivityBar } from "./components/ActivityBar";
 import { AdminView } from "./components/AdminView";
 import { HomeTab } from "./components/HomeTab";
 import { LoadingScreen } from "./components/LoadingScreen";
+import { MobileDock } from "./components/MobileDock";
 import { ProjectTab } from "./components/ProjectTab";
 import { Sidebar } from "./components/Sidebar";
 import { StatusBar } from "./components/StatusBar";
@@ -26,7 +27,6 @@ function getInitialRoute(): { tab: string; openSlugs: string[] } {
 export function App() {
   const initial = useMemo(() => getInitialRoute(), []);
   const [projects, setProjects] = useState<Project[]>([]);
-  const [asciiHome, setAsciiHome] = useState("");
   const [asciiLoading, setAsciiLoading] = useState("");
   const [liveCount, setLiveCount] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -47,7 +47,6 @@ export function App() {
     try {
       const data = await api.getHome();
       setProjects(data.projects);
-      setAsciiHome(data.ascii_home);
       setAsciiLoading(data.ascii_loading);
       setLiveCount(data.live_count);
       setTotalCount(data.total_count);
@@ -142,79 +141,98 @@ export function App() {
   }, [openSlugs, projects, activeTab]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#1e1e1e] text-[#cccccc] overflow-hidden">
+    <div className="lab-app">
       {booting && <LoadingScreen asciiArt={asciiLoading} fadingOut={fadingOut} />}
 
-      <TitleBar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        searchInputRef={searchInputRef}
-        onToggleMobileSidebar={() => setMobileSidebarOpen((v) => !v)}
-        onGoHome={() => setActiveTab("home")}
-        onGoAdmin={() => setActiveTab("admin")}
-      />
-
-      <div className="flex-1 flex min-h-0 overflow-hidden">
-        <ActivityBar
-          activeView={activeTab === "admin" ? "admin" : "explorer"}
-          sidebarOpen={sidebarOpen}
-          onSelectExplorer={() => {
-            if (activeTab === "admin") {
-              setActiveTab("home");
-              setSidebarOpen(true);
-            } else {
-              setSidebarOpen((s) => !s);
-            }
+      <div className="relative z-10 flex-1 flex flex-col min-h-0 overflow-hidden">
+        <TitleBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          searchInputRef={searchInputRef}
+          onGoHome={() => {
+            setMobileSidebarOpen(false);
+            setActiveTab("home");
           }}
-          onFocusSearch={() => searchInputRef.current?.focus()}
-          onSelectAdmin={() => setActiveTab("admin")}
         />
 
-        {sidebarOpen && (
-          <Sidebar
-            projects={filteredProjects}
-            activeTab={activeTab}
-            onSelectHome={() => setActiveTab("home")}
-            onSelectProject={openProjectTab}
-            mobileOpen={mobileSidebarOpen}
-            onCloseMobile={() => setMobileSidebarOpen(false)}
-          />
-        )}
-
-        <main className="flex-1 flex flex-col min-w-0 min-h-0 bg-[#1e1e1e]">
-          <TabBar
-            tabs={tabs}
-            activeTab={activeTab}
-            onSelectTab={setActiveTab}
-            onCloseTab={closeTab}
+        <div className="flex-1 flex min-h-0 overflow-hidden">
+          <ActivityBar
+            activeView={activeTab === "admin" ? "admin" : "explorer"}
+            sidebarOpen={sidebarOpen}
+            onSelectExplorer={() => {
+              if (activeTab === "admin") {
+                setActiveTab("home");
+                setSidebarOpen(true);
+              } else {
+                setSidebarOpen((s) => !s);
+              }
+            }}
+            onFocusSearch={() => searchInputRef.current?.focus()}
           />
 
-          <div className="flex-1 min-h-0 overflow-hidden">
-            {activeTab === "home" ? (
-              <HomeTab
-                asciiHome={asciiHome}
-                projects={filteredProjects}
-                searchQuery={searchQuery}
-                onOpenProject={openProjectTab}
+          {(sidebarOpen || mobileSidebarOpen) && (
+            <Sidebar
+              projects={filteredProjects}
+              activeTab={activeTab}
+              onSelectHome={() => setActiveTab("home")}
+              onSelectProject={openProjectTab}
+              desktopOpen={sidebarOpen}
+              mobileOpen={mobileSidebarOpen}
+              onCloseMobile={() => setMobileSidebarOpen(false)}
+            />
+          )}
+
+          <main className="relative flex-1 flex flex-col min-w-0 min-h-0 bg-transparent">
+            <div className="relative z-10 flex-1 flex flex-col min-w-0 min-h-0">
+              <TabBar
+                tabs={tabs}
+                activeTab={activeTab}
+                onSelectTab={setActiveTab}
+                onCloseTab={closeTab}
               />
-            ) : activeTab === "admin" ? (
-              <AdminView
-                onProjectsChanged={loadHome}
-                onSettingsChanged={loadHome}
-                onTunnelChanged={setTunnelStatus}
-              />
-            ) : (
-              <ProjectTab slug={activeTab} />
-            )}
-          </div>
-        </main>
+
+              <div className="flex-1 min-h-0 overflow-hidden">
+                {activeTab === "home" ? (
+                  <HomeTab
+                    projects={filteredProjects}
+                    searchQuery={searchQuery}
+                    tunnelStatus={tunnelStatus}
+                    onOpenProject={openProjectTab}
+                  />
+                ) : activeTab === "admin" ? (
+                  <AdminView
+                    onProjectsChanged={loadHome}
+                    onSettingsChanged={loadHome}
+                    onTunnelChanged={setTunnelStatus}
+                  />
+                ) : (
+                  <ProjectTab slug={activeTab} />
+                )}
+              </div>
+            </div>
+          </main>
+        </div>
+
+        <MobileDock
+          activeTab={activeTab}
+          drawerOpen={mobileSidebarOpen}
+          onGoHome={() => {
+            setMobileSidebarOpen(false);
+            setActiveTab("home");
+          }}
+          onToggleExplorer={() => setMobileSidebarOpen((v) => !v)}
+          onFocusSearch={() => {
+            setMobileSidebarOpen(false);
+            searchInputRef.current?.focus();
+          }}
+        />
+
+        <StatusBar
+          tunnelStatus={tunnelStatus}
+          liveCount={liveCount}
+          totalCount={totalCount}
+        />
       </div>
-
-      <StatusBar
-        tunnelStatus={tunnelStatus}
-        liveCount={liveCount}
-        totalCount={totalCount}
-      />
     </div>
   );
 }

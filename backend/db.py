@@ -70,6 +70,9 @@ async def connect_db() -> None:
             "tunnel_cron_enabled": False,
             "tunnel_cron_time": "04:00",
             "tunnel_notify_delay_seconds": 15,
+            "github_username": "Dharaneesh20",
+            "github_sync_enabled": True,
+            "github_sync_interval_minutes": 60,
         })
 
 

@@ -57,7 +57,7 @@ export const ProjectTab: React.FC<ProjectTabProps> = ({ slug }) => {
 
   if (loadingProject) {
     return (
-      <div className="h-full flex items-center justify-center text-xs text-[#858585] gap-2">
+      <div className="h-full flex items-center justify-center text-xs text-[#aea1bf] gap-2">
         <Loader2 className="w-4 h-4 animate-spin" /> Loading {slug}...
       </div>
     );
@@ -72,39 +72,39 @@ export const ProjectTab: React.FC<ProjectTabProps> = ({ slug }) => {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-5 sm:p-8 max-w-5xl mx-auto space-y-8">
+    <div className="h-full overflow-y-auto p-4 sm:p-8 pb-24 lg:pb-8 max-w-6xl mx-auto space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#3c3c3c]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-8 border border-[#483759] rounded-2xl project-header">
         <div>
           <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl font-bold text-white">{project.name}</h1>
+            <h1 className="text-3xl sm:text-5xl font-bold text-[#f8f6ff] tracking-tight [font-family:var(--lab-display)] break-words">{project.name}</h1>
             <span
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-medium ${
                 project.is_live
                   ? "bg-[#4ec9b0]/15 text-[#4ec9b0] border border-[#4ec9b0]/30"
-                  : "bg-[#3c3c3c]/50 text-[#858585] border border-[#3c3c3c]"
+                  : "bg-[#362c46]/50 text-[#aea1bf] border border-[#362c46]"
               }`}
             >
               <Circle
                 className={`w-2 h-2 fill-current ${
-                  project.is_live ? "text-[#4ec9b0]" : "text-[#858585]"
+                  project.is_live ? "text-[#4ec9b0]" : "text-[#aea1bf]"
                 }`}
               />
               {project.is_live ? "Live" : "Offline"}
             </span>
           </div>
           {project.short_description && (
-            <p className="mt-2 text-sm text-[#9cdcfe]">{project.short_description}</p>
+            <p className="mt-2 text-sm text-[#dcc7fa]">{project.short_description}</p>
           )}
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-3 shrink-0 flex-wrap">
           {project.repo_url && (
             <a
               href={project.repo_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs bg-[#252526] hover:bg-[#3c3c3c] border border-[#3c3c3c] text-[#cccccc] rounded transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs bg-[#171421] hover:bg-[#362c46] border border-[#362c46] text-[#d7cee3] rounded-lg transition-colors"
             >
               <Github className="w-4 h-4" />
               GitHub
@@ -114,7 +114,7 @@ export const ProjectTab: React.FC<ProjectTabProps> = ({ slug }) => {
             href={`/p/${project.slug}/`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#007acc] hover:bg-[#1f8ad2] text-white rounded transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#decaff] hover:bg-[#ede0ff] text-[#211236] rounded-lg transition-colors"
           >
             Test Live
             <ExternalLink className="w-3.5 h-3.5" />
@@ -123,18 +123,18 @@ export const ProjectTab: React.FC<ProjectTabProps> = ({ slug }) => {
       </div>
 
       {/* Problem Statement & Tech Stack */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-2 bg-[#252526] border border-[#3c3c3c] rounded p-4">
-          <h2 className="text-xs uppercase tracking-wider text-[#858585] mb-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="md:col-span-2 bg-[#171421] border border-[#362c46] rounded-xl p-4">
+          <h2 className="text-xs uppercase tracking-wider text-[#aea1bf] mb-2">
             Problem Statement
           </h2>
-          <p className="text-sm text-[#cccccc] leading-relaxed whitespace-pre-wrap">
+          <p className="text-sm text-[#d7cee3] leading-relaxed whitespace-pre-wrap">
             {project.problem_statement || "No problem statement provided."}
           </p>
         </div>
 
-        <div className="bg-[#252526] border border-[#3c3c3c] rounded p-4">
-          <h2 className="text-xs uppercase tracking-wider text-[#858585] mb-3">
+        <div className="bg-[#171421] border border-[#362c46] rounded-xl p-4">
+          <h2 className="text-xs uppercase tracking-wider text-[#aea1bf] mb-3">
             Tech Stack
           </h2>
           <div className="flex flex-wrap gap-1.5">
@@ -142,24 +142,24 @@ export const ProjectTab: React.FC<ProjectTabProps> = ({ slug }) => {
               project.tech_stack.map((tech) => (
                 <span
                   key={tech}
-                  className="px-2 py-1 text-xs bg-[#1e1e1e] border border-[#3c3c3c] text-[#9cdcfe] rounded"
+                  className="px-2 py-1 text-xs bg-[#100e19] border border-[#362c46] text-[#dcc7fa] rounded"
                 >
                   {tech}
                 </span>
               ))
             ) : (
-              <span className="text-xs text-[#858585]">None specified</span>
+              <span className="text-xs text-[#aea1bf]">None specified</span>
             )}
           </div>
         </div>
       </div>
 
       {/* About (Markdown) */}
-      <div className="bg-[#252526] border border-[#3c3c3c] rounded p-5">
-        <h2 className="text-xs uppercase tracking-wider text-[#858585] mb-3">
+      <div className="bg-[#171421] border border-[#362c46] rounded-xl p-5">
+        <h2 className="text-xs uppercase tracking-wider text-[#aea1bf] mb-3">
           About
         </h2>
-        <div className="prose prose-invert prose-sm max-w-none text-[#cccccc] prose-headings:text-white prose-a:text-[#4fc1ff] prose-code:text-[#dcdcaa] prose-pre:bg-[#1e1e1e] prose-pre:border prose-pre:border-[#3c3c3c]">
+        <div className="project-markdown">
           <ReactMarkdown>{project.about || "_No README content provided._"}</ReactMarkdown>
         </div>
       </div>
@@ -181,11 +181,11 @@ export const ProjectTab: React.FC<ProjectTabProps> = ({ slug }) => {
             </div>
 
             {loadingGithub ? (
-              <div className="border border-[#3c3c3c] bg-[#252526] rounded p-6 flex items-center gap-2 text-xs text-[#858585]">
+              <div className="border border-[#362c46] bg-[#171421] rounded p-6 flex items-center gap-2 text-xs text-[#aea1bf]">
                 <Loader2 className="w-4 h-4 animate-spin" /> Fetching GitHub commit graph...
               </div>
             ) : github?.error && github.commits.length === 0 ? (
-              <div className="border border-[#3c3c3c] bg-[#252526] rounded p-4 text-xs text-[#f48771]">
+              <div className="border border-[#362c46] bg-[#171421] rounded p-4 text-xs text-[#f48771]">
                 {github.error}
               </div>
             ) : (
@@ -199,9 +199,9 @@ export const ProjectTab: React.FC<ProjectTabProps> = ({ slug }) => {
               Contributors
             </h2>
             {loadingGithub ? (
-              <div className="text-xs text-[#858585]">Loading contributors...</div>
+              <div className="text-xs text-[#aea1bf]">Loading contributors...</div>
             ) : (github?.contributors || []).length === 0 ? (
-              <div className="text-xs text-[#858585] italic">No contributor data available.</div>
+              <div className="text-xs text-[#aea1bf] italic">No contributor data available.</div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                 {github!.contributors.map((c) => (
@@ -210,16 +210,16 @@ export const ProjectTab: React.FC<ProjectTabProps> = ({ slug }) => {
                     href={c.html_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-3 p-3 bg-[#252526] border border-[#3c3c3c] hover:border-[#007acc] rounded transition-colors"
+                    className="flex items-center gap-3 p-3 bg-[#171421] border border-[#362c46] hover:border-[#7651ae] rounded transition-colors"
                   >
                     <img
                       src={c.avatar_url}
                       alt={c.login}
-                      className="w-8 h-8 rounded-full border border-[#3c3c3c]"
+                      className="w-8 h-8 rounded-full border border-[#362c46]"
                     />
                     <div className="min-w-0">
                       <div className="text-xs font-medium text-white truncate">{c.login}</div>
-                      <div className="text-[11px] text-[#858585]">
+                      <div className="text-[11px] text-[#aea1bf]">
                         {c.contributions} commit{c.contributions === 1 ? "" : "s"}
                       </div>
                     </div>

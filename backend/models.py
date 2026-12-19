@@ -70,6 +70,9 @@ class SettingsUpdate(BaseModel):
     tunnel_cron_enabled: bool | None = None
     tunnel_cron_time: str | None = None
     tunnel_notify_delay_seconds: int | None = Field(default=None, ge=5, le=120)
+    github_username: str | None = None
+    github_sync_enabled: bool | None = None
+    github_sync_interval_minutes: int | None = Field(default=None, ge=5, le=1440)
 
     @field_validator("tunnel_cron_time")
     @classmethod
